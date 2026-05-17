@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nummo | Facturacion para autonomos</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">N</div>
+          <div>
+            <p class="eyebrow">Portfolio SaaS</p>
+            <h1>Nummo</h1>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a href="#dashboard" class="nav-link active" data-view-link="dashboard">Resumen</a>
+          <a href="#invoices" class="nav-link" data-view-link="invoices">Facturas</a>
+          <a href="#expenses" class="nav-link" data-view-link="expenses">Gastos</a>
+          <a href="#clients" class="nav-link" data-view-link="clients">Clientes</a>
+          <a href="#settings" class="nav-link" data-view-link="settings">Ajustes</a>
+        </nav>
+
+        <div class="sidebar-note">
+          <span>Plan MVP</span>
+          <strong>Autonomos y pequenos negocios</strong>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Smart Invoice & Expense Tracker</p>
+            <h2>Control financiero simple para autonomos</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-button" id="seedDataBtn" type="button">Cargar demo</button>
+            <button class="primary-button" data-open-modal="invoiceModal" type="button">Nueva factura</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard" data-view="dashboard">
+          <div class="metrics-grid" aria-label="Metricas principales">
+            <article class="metric">
+              <span>Ingresos cobrados</span>
+              <strong id="paidRevenue">0 EUR</strong>
+              <small id="paidRevenueTrend">Este mes</small>
+            </article>
+            <article class="metric">
+              <span>Gastos</span>
+              <strong id="totalExpenses">0 EUR</strong>
+              <small id="expenseRatio">Ratio sobre ingresos</small>
+            </article>
+            <article class="metric">
+              <span>Beneficio estimado</span>
+              <strong id="estimatedProfit">0 EUR</strong>
+              <small>Ingresos cobrados menos gastos</small>
+            </article>
+            <article class="metric warning">
+              <span>Pendiente de cobro</span>
+              <strong id="pendingRevenue">0 EUR</strong>
+              <small id="pendingCount">0 facturas pendientes</small>
+            </article>
+          </div>
+
+          <div class="analytics-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Tendencia</p>
+                  <h3>Ingresos vs gastos</h3>
+                </div>
+              </div>
+              <div class="bar-chart" id="cashflowChart" aria-label="Grafico de ingresos y gastos"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Cobros</p>
+                  <h3>Estado de facturas</h3>
+                </div>
+              </div>
+              <div class="status-chart" id="invoiceStatusChart" aria-label="Resumen de facturas"></div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Actividad</p>
+                  <h3>Facturas recientes</h3>
+                </div>
+                <button class="icon-button" data-open-modal="invoiceModal" type="button" aria-label="Crear factura">+</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Cliente</th>
+                      <th>Importe</th>
+                      <th>Estado</th>
+                      <th>Vence</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentInvoices"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Categorias</p>
+                  <h3>Gastos por tipo</h3>
+                </div>
+                <button class="icon-button" data-open-modal="expenseModal" type="button" aria-label="Crear gasto">+</button>
+              </div>
+              <div id="expenseBreakdown" class="breakdown"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="invoices" data-view="invoices">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Cobros</p>
+              <h3>Facturas</h3>
+            </div>
+            <button class="primary-button" data-open-modal="invoiceModal" type="button">Nueva factura</button>
+          </div>
+          <div class="filter-bar" aria-label="Filtros de facturas">
+            <label>
+              Buscar
+              <input id="invoiceSearch" type="search" placeholder="Cliente, concepto o numero" />
+            </label>
+            <label>
+              Estado
+              <select id="invoiceStatusFilter">
+                <option value="all">Todas</option>
+                <option value="pending">Pendientes</option>
+                <option value="paid">Pagadas</option>
+              </select>
+            </label>
+            <label>
+              Cliente
+              <select id="invoiceClientFilter">
+                <option value="all">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Numero</th>
+                    <th>Cliente</th>
+                    <th>Concepto</th>
+                    <th>Importe</th>
+                    <th>Estado</th>
+                    <th>Vence</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="invoicePreview" data-view="invoicePreview">
+          <div class="section-heading no-print">
+            <div>
+              <p class="eyebrow">Documento</p>
+              <h3>Vista de factura</h3>
+            </div>
+            <div class="topbar-actions">
+              <button class="ghost-button" data-view-link="invoices" type="button">Volver</button>
+              <button class="primary-button" id="printInvoiceBtn" type="button">Guardar PDF</button>
+            </div>
+          </div>
+          <article class="invoice-document" id="invoiceDocument"></article>
+        </section>
+
+        <section class="view" id="expenses" data-view="expenses">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Costes</p>
+              <h3>Gastos</h3>
+            </div>
+            <button class="primary-button" data-open-modal="expenseModal" type="button">Nuevo gasto</button>
+          </div>
+          <div class="filter-bar" aria-label="Filtros de gastos">
+            <label>
+              Buscar
+              <input id="expenseSearch" type="search" placeholder="Descripcion o categoria" />
+            </label>
+            <label>
+              Categoria
+              <select id="expenseCategoryFilter">
+                <option value="all">Todas</option>
+                <option>Software</option>
+                <option>Marketing</option>
+                <option>Oficina</option>
+                <option>Impuestos</option>
+                <option>Otros</option>
+              </select>
+            </label>
+          </div>
+          <div class="panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Categoria</th>
+                    <th>Descripcion</th>
+                    <th>Importe</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="clients" data-view="clients">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CRM ligero</p>
+              <h3>Clientes</h3>
+            </div>
+            <button class="primary-button" data-open-modal="clientModal" type="button">Nuevo cliente</button>
+          </div>
+          <div class="client-grid" id="clientGrid"></div>
+        </section>
+
+        <section class="view" id="settings" data-view="settings">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Datos fiscales</p>
+              <h3>Ajustes del negocio</h3>
+            </div>
+          </div>
+          <form class="panel settings-form" id="businessForm">
+            <div class="form-grid">
+              <label>
+                Nombre comercial
+                <input id="businessName" type="text" placeholder="Tu estudio" required />
+              </label>
+              <label>
+                CIF/NIF
+                <input id="businessTaxId" type="text" placeholder="00000000A" required />
+              </label>
+            </div>
+            <div class="form-grid">
+              <label>
+                Email
+                <input id="businessEmail" type="email" placeholder="hola@nummo.app" required />
+              </label>
+              <label>
+                Telefono
+                <input id="businessPhone" type="tel" placeholder="+34 600 000 000" required />
+              </label>
+            </div>
+            <label>
+              Direccion
+              <input id="businessAddress" type="text" placeholder="Calle, ciudad, pais" required />
+            </label>
+            <label>
+              IBAN
+              <input id="businessIban" type="text" placeholder="ES00 0000 0000 0000 0000 0000" required />
+            </label>
+            <button class="primary-button" type="submit">Guardar ajustes</button>
+            <p class="form-feedback" id="businessFeedback" role="status"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="invoiceModal">
+      <form method="dialog" class="modal-card" id="invoiceForm">
+        <div class="modal-header">
+          <h3>Nueva factura</h3>
+          <button class="icon-button" value="cancel" type="button" data-close-modal="invoiceModal" aria-label="Cerrar">x</button>
+        </div>
+        <label>
+          Cliente
+          <select id="invoiceClient" required></select>
+        </label>
+        <label>
+          Concepto
+          <input id="invoiceConcept" type="text" placeholder="Diseno web mensual" required />
+        </label>
+        <div class="form-grid">
+          <label>
+            Importe
+            <input id="invoiceAmount" type="number" min="1" step="0.01" required />
+          </label>
+          <label>
+            Vencimiento
+            <input id="invoiceDueDate" type="date" required />
+          </label>
+        </div>
+        <label>
+          Estado
+          <select id="invoiceStatus">
+            <option value="pending">Pendiente</option>
+            <option value="paid">Pagada</option>
+          </select>
+        </label>
+        <button class="primary-button" type="submit">Guardar factura</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="expenseModal">
+      <form method="dialog" class="modal-card" id="expenseForm">
+        <div class="modal-header">
+          <h3>Nuevo gasto</h3>
+          <button class="icon-button" value="cancel" type="button" data-close-modal="expenseModal" aria-label="Cerrar">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Fecha
+            <input id="expenseDate" type="date" required />
+          </label>
+          <label>
+            Categoria
+            <select id="expenseCategory">
+              <option>Software</option>
+              <option>Marketing</option>
+              <option>Oficina</option>
+              <option>Impuestos</option>
+              <option>Otros</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Descripcion
+          <input id="expenseDescription" type="text" placeholder="Suscripcion mensual" required />
+        </label>
+        <label>
+          Importe
+          <input id="expenseAmount" type="number" min="1" step="0.01" required />
+        </label>
+        <button class="primary-button" type="submit">Guardar gasto</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="clientModal">
+      <form method="dialog" class="modal-card" id="clientForm">
+        <div class="modal-header">
+          <h3>Nuevo cliente</h3>
+          <button class="icon-button" value="cancel" type="button" data-close-modal="clientModal" aria-label="Cerrar">x</button>
+        </div>
+        <label>
+          Nombre
+          <input id="clientName" type="text" placeholder="North Studio" required />
+        </label>
+        <label>
+          Email
+          <input id="clientEmail" type="email" placeholder="hola@cliente.com" required />
+        </label>
+        <label>
+          Empresa
+          <input id="clientCompany" type="text" placeholder="Cliente o negocio" required />
+        </label>
+        <label>
+          CIF/NIF
+          <input id="clientTaxId" type="text" placeholder="B12345678" required />
+        </label>
+        <button class="primary-button" type="submit">Guardar cliente</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
