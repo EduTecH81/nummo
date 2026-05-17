@@ -4,6 +4,10 @@ Nummo es una demo de micro-SaaS para autonomos y pequenos negocios que necesitan
 
 El proyecto esta pensado para portfolio: muestra una experiencia de producto completa, con dashboard, CRUD ligero, persistencia local, filtros, visualizacion de datos y generacion de factura imprimible/PDF sin depender de backend.
 
+## Demo
+
+[Ver Nummo online](https://edutech81.github.io/nummo/)
+
 ## Vista general
 
 Nummo permite:
